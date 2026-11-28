@@ -45,7 +45,7 @@ export const useGame = () => {
       setEliminatedDigits([]);
 
       const res = await gameApi.getRound(gameId);
-      if (res.success && roundRes?.round || res.round) {
+      if (res.success && res.round) {
         setCurrentRoundData(res.round);
       }
     } catch (err) {
