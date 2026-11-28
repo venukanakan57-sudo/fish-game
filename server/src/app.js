@@ -4,6 +4,8 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { ENV } from './config/env.js';
 import authRoutes from './routes/auth.routes.js';
+import gameRoutes from './routes/game.routes.js';
+import leaderboardRoutes from './routes/leaderboard.routes.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -37,6 +39,9 @@ app.get('/api/health', (req, res) => {
 
 // Route Mounts
 app.use('/api/auth', authRoutes);
+app.use('/api/game', gameRoutes);
+app.use('/api/leaderboard', leaderboardRoutes);
+app.use('/api/users/me', leaderboardRoutes); // Also supports /api/users/me/history
 
 // Global Error Handler
 app.use(errorHandler);
