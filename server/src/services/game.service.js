@@ -3,6 +3,7 @@ import { fishService } from './fish.service.js';
 import { scoreService } from './score.service.js';
 import { userService } from './user.service.js';
 import { getDBStatus } from '../config/db.js';
+import { eventBus } from '../events/bus.js';
 
 // In-memory game store fallback
 const inMemoryGames = new Map();
@@ -130,6 +131,15 @@ export class GameService {
       await game.save();
     }
 
+    // Emit domain event for round started
+    eventBus.emitRoundStarted({
+      gameId: game._id || game.id,
+      username: game.username,
+      roundNumber: roundData.roundNumber,
+      level: roundData.level,
+      timeLimit: roundData.timeLimit
+    });
+
     return fishService.sanitizeForClient(roundData, {
       roundNumber: roundData.roundNumber,
       level: roundData.level,
@@ -207,6 +217,26 @@ export class GameService {
       await game.save();
     }
 
+    // Emit domain event: answer checked
+    eventBus.emitAnswerChecked({
+      gameId: game._id || game.id,
+      username: game.username,
+      roundNumber: round.roundNumber,
+      isCorrect,
+      pointsEarned: pointsAwarded,
+      streak: game.streak,
+      livesRemaining: game.lives
+    });
+
+    if (isCorrect) {
+      eventBus.emitScoreUpdated({
+        gameId: game._id || game.id,
+        username: game.username,
+        score: game.score,
+        streak: game.streak
+      });
+    }
+
     // Record score & update user profile if completed or game over
     let finalScoreRecord = null;
     if (gameOver || completed) {
@@ -227,6 +257,15 @@ export class GameService {
           isWin: completed && game.lives > 0
         });
       }
+
+      // Emit domain event: game completed
+      eventBus.emitGameCompleted({
+        gameId: game._id || game.id,
+        username: game.username,
+        finalScore: game.score,
+        status: game.status,
+        level: game.level
+      });
     }
 
     return {
