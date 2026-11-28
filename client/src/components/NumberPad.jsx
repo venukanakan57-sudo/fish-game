@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Lightbulb } from 'lucide-react';
+import { sfx } from '../utils/audio';
 
 export const NumberPad = ({
   onSelectDigit,
@@ -11,6 +12,11 @@ export const NumberPad = ({
 }) => {
   const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
 
+  const handleSelect = (digit) => {
+    sfx.playClick();
+    onSelectDigit(digit);
+  };
+
   // Listen to keyboard digits (Theme 2: Event-Driven UI inputs)
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -18,7 +24,7 @@ export const NumberPad = ({
       if (e.key >= '0' && e.key <= '9') {
         const digit = parseInt(e.key, 10);
         if (!eliminatedDigits.includes(digit)) {
-          onSelectDigit(digit);
+          handleSelect(digit);
         }
       }
     };
@@ -48,7 +54,7 @@ export const NumberPad = ({
           return (
             <button
               key={digit}
-              onClick={() => onSelectDigit(digit)}
+              onClick={() => handleSelect(digit)}
               disabled={disabled || isEliminated}
               className={`numpad-btn ${isEliminated ? 'eliminated' : ''}`}
               aria-label={`Select digit ${digit}`}
