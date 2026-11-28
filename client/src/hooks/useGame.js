@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { gameApi } from '../api/gameApi';
 import confetti from 'canvas-confetti';
+import { sfx } from '../utils/audio';
 
 export const useGame = () => {
   const [game, setGame] = useState(null);
@@ -71,13 +72,20 @@ export const useGame = () => {
             ...res.gameState
           }));
 
-          // Confetti celebration if correct answer
+          // Sound effect & confetti
           if (res.roundResult.isCorrect) {
+            sfx.playCorrect();
             confetti({
               particleCount: 40,
               spread: 60,
               origin: { y: 0.7 }
             });
+          } else {
+            sfx.playWrong();
+          }
+
+          if (res.gameState.isFinished && res.gameState.status === 'completed') {
+            setTimeout(() => sfx.playVictory(), 400);
           }
 
           // If game is still active, preload next round after short feedback pause

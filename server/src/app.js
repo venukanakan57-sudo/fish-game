@@ -7,10 +7,11 @@ import authRoutes from './routes/auth.routes.js';
 import gameRoutes from './routes/game.routes.js';
 import leaderboardRoutes from './routes/leaderboard.routes.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { authLimiter, gameActionLimiter } from './middleware/rateLimit.js';
 
 const app = express();
 
-// Security headers
+// Security headers (Helmet)
 app.use(helmet());
 
 // Cross-Origin Resource Sharing (Interoperability with React client)
@@ -37,9 +38,9 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Route Mounts
-app.use('/api/auth', authRoutes);
-app.use('/api/game', gameRoutes);
+// Route Mounts with advanced rate-limiting security
+app.use('/api/auth', authLimiter, authRoutes);
+app.use('/api/game', gameActionLimiter, gameRoutes);
 app.use('/api/leaderboard', leaderboardRoutes);
 app.use('/api/users/me', leaderboardRoutes); // Also supports /api/users/me/history
 
