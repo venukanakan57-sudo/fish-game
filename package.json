@@ -1,0 +1,11 @@
+{
+  "name": "fish-hunter-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Distributed Service Architectures - Fish Game Monorepo",
+  "scripts": {
+    "server": "npm --prefix server run dev",
+    "client": "npm --prefix client run dev",
+    "test:server": "npm --prefix server test"
+  }
+}
